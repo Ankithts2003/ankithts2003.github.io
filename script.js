@@ -25,5 +25,29 @@ if (year) {
   year.textContent = new Date().getFullYear();
 }
 
-// Rotating text in browser tab is not needed.
-// Add future interactive features here.
+// The portfolio only opens the hosted assistant. The API key stays on the Space.
+const ASSISTANT_URL = "https://ankithts-ankiths-assistant.hf.space";
+
+const chatPanel = document.querySelector("#chat-panel");
+const chatFrame = document.querySelector("#chat-frame");
+const chatLauncher = document.querySelector("#chat-launcher");
+
+function setChatOpen(isOpen) {
+  if (!chatPanel || !chatLauncher) return;
+  chatPanel.hidden = !isOpen;
+  chatLauncher.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  if (isOpen && chatFrame && !chatFrame.getAttribute("src")) {
+    chatFrame.src = ASSISTANT_URL;
+  }
+}
+
+[chatLauncher, document.querySelector("#nav-chat")].forEach((button) => {
+  if (!button) return;
+  button.addEventListener("click", () => {
+    setChatOpen(chatPanel.hidden);
+    navLinks?.classList.remove("open");
+    menuButton?.setAttribute("aria-expanded", "false");
+  });
+});
+
+document.querySelector("#chat-close")?.addEventListener("click", () => setChatOpen(false));
