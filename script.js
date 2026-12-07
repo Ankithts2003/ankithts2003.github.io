@@ -58,6 +58,28 @@ function addBubble(role, text) {
   return bubble;
 }
 
+function readReply(raw) {
+  const blocks = raw.split(/\n\n+/);
+  const errorBlock = blocks.find((block) => block.includes("event: error"));
+  if (errorBlock) {
+    const line = errorBlock.split("\n").find((item) => item.startsWith("data:"));
+    const payload = line ? JSON.parse(line.replace(/^data:\s*/, "")) : {};
+    const message = String(payload.error || payload.title || "The assistant could not answer.");
+    if (/zerogpu|quota|allowance/i.test(message)) {
+      return "The free assistant has used today's allowance. It will answer again after the limit resets.";
+    }
+    return message;
+  }
+  const complete = blocks.find((block) => block.includes("event: complete")) || raw;
+  const line = complete.split("\n").find((item) => item.startsWith("data:"));
+  if (!line) throw new Error("The assistant sent an empty reply.");
+  const payload = JSON.parse(line.replace(/^data:\s*/, ""));
+  const first = Array.isArray(payload) ? payload[0] : payload;
+  if (typeof first === "string" && first.trim()) return first;
+  if (first && typeof first.content === "string") return first.content;
+  return "No reply.";
+}
+
 function messageFor(question) {
   const prior = [...turns].reverse().find((turn) => turn.role === "user");
   const short = question.trim().split(/\s+/).length <= 4;
@@ -83,11 +105,7 @@ async function askAssistant(question) {
     const result = await fetch(`${ASSISTANT_URL}/gradio_api/call/respond/${eventId}`);
     if (!result.ok) throw new Error(`The assistant returned ${result.status}.`);
     const raw = await result.text();
-    const complete = raw.split("\n\n").find((block) => block.includes("event: complete")) || raw;
-    const line = complete.split("\n").find((item) => item.startsWith("data: "));
-    if (!line) throw new Error("The assistant sent an empty reply.");
-    const payload = JSON.parse(line.slice(6));
-    const reply = typeof payload[0] === "string" ? payload[0] : "No reply.";
+    const reply = readReply(raw);
     pending.textContent = reply;
     pending.classList.remove("chat-typing");
     turns.push({ role: "user", content: question }, { role: "assistant", content: reply });

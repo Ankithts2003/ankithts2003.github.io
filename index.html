@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=3">
   <script src="./script.js" defer></script>
 </head>
 
@@ -31,7 +31,7 @@
       <a href="#projects">Projects</a>
       <a href="#education">Education</a>
       <a href="#contact">Contact</a>
-      <button class="nav-chat" id="nav-chat" type="button">Chat</button>
+      <button class="nav-chat" id="nav-chat" type="button"><span class="ask-orb" aria-hidden="true"></span>Ask me</button>
     </div>
   </nav>
 </header>
@@ -228,14 +228,15 @@
 </footer>
 
 <button class="chat-launcher" id="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-panel">
-  Chat
+  <span class="ask-orb" aria-hidden="true"></span>
+  Ask me
 </button>
 
 <section class="chat-panel" id="chat-panel" hidden aria-label="Chat with Ankith's assistant">
   <header class="chat-head">
     <div>
       <p class="chat-kicker">Assistant</p>
-      <h2>Ask Ankith</h2>
+      <h2>Ask me</h2>
     </div>
     <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">×</button>
   </header>
